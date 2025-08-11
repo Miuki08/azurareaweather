@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Cuaca</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Cek Cuaca</h1>
+    <form action="/weather" method="get" class="search-box">
+      <input type="text" name="city" id="cityInput" placeholder="Masukkan kota..." list="cityList">
+      <datalist id="cityList">
+        <option value="Jakarta">
+        <option value="Surabaya">
+        <option value="Bandung">
+        <option value="Medan">
+        <option value="Semarang">
+        <option value="Bali">
+        <option value="Yogyakarta">
+        <option value="London">
+        <option value="New York">
+        <option value="Tokyo">
+      </datalist>
+      <button type="submit">Cari</button>
+    </form>
+
+    <% if (weather) { %>
+      <div class="weather-result">
+        <h2><%= weather.name %>, <%= weather.sys.country %></h2>
+        <img src="http://openweathermap.org/img/wn/<%= weather.weather[0].icon %>@4x.png" class="weather-icon" alt="Weather Icon">
+        <div class="temp"><%= Math.round(weather.main.temp) %>°C</div>
+        <p><%= weather.weather[0].description %></p>
+        
+        <div class="details">
+          <div class="detail-item">
+            <span>💧 Kelembapan</span>
+            <p><%= weather.main.humidity %>%</p>
+          </div>
+          <div class="detail-item">
+            <span>🌬️ Angin</span>
+            <p><%= weather.wind.speed %> m/s</p>
+          </div>
+          <div class="detail-item">
+            <span>📊 Tekanan</span>
+            <p><%= weather.main.pressure %> hPa</p>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (error) { %>
+      <p class="error"><%= error %></p>
+    <% } %>
+  </div>
+
+  <script>
+    // Deteksi lokasi otomatis
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(async (position) => {
+        const { latitude, longitude } = position.coords;
+        try {
+          const response = await fetch(`/weather/geo?lat=${latitude}&lon=${longitude}`);
+          if (response.ok) {
+            window.location.reload();
+          }
+        } catch (err) {
+          console.error('Error:', err);
+        }
+      }, (error) => {
+        console.log('Geolocation error:', error);
+      });
+    }
+
+    // Auto-focus input saat page load
+    document.getElementById('cityInput').focus();
+  </script>
+</body>
+</html>
